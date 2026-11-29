@@ -1,140 +1,70 @@
+\## Additional Local Validation – 28 November 2026
 
 
-\# Incident Note - NIFTY Option Feed
 
+\### Integration Testing
 
 
-\## 1. Incident Summary
 
+The NIFTY Feed and NIFTY Alerter services were successfully tested using Docker Compose.
 
 
-\*\*Incident:\*\* GCP resource creation blocked by billing account restriction.
 
+\*\*Verified results:\*\*
 
 
-\*\*Affected project:\*\* devops-activity-3b
 
+\- Both Docker containers started successfully.
 
+\- Feed health endpoint returned a healthy status.
 
-\*\*Region:\*\* asia-south1
+\- Alerter health endpoint returned a healthy status.
 
+\- Feed successfully generated mock NIFTY snapshots.
 
+\- Snapshot-ready notifications were successfully processed by the alerter.
 
-\*\*Impact:\*\* Cloud Storage bucket creation failed, preventing completion of the cloud deployment.
+\- PCR\_LOW and PCR\_HIGH alert conditions were tested.
 
+\- VIX\_JUMP alert condition was verified.
 
+\- Alert records were persisted in `alerts.log`.
 
-\## 2. Observed Error
+\- IST timestamp correction was verified using Asia/Kolkata timezone (+05:30).
 
 
 
-During Cloud Storage bucket creation, Google Cloud returned:
+\### Final Configuration
 
 
 
-HTTP 403: The billing account for the owning project is disabled in state delinquent.
+\- PCR\_LOW: 0.70
 
+\- PCR\_HIGH: 1.30
 
+\- VIX\_JUMP\_PCT: 10.0
 
-The billing overview also indicated that the billing account had a payment-related restriction.
 
 
+\### GCP Deployment Limitation
 
-\## 3. Investigation
 
 
+GCP resource creation was blocked by the billing account's delinquent status. The storage bucket creation request returned HTTP 403.
 
-\- Verified the configured GCP project.
 
-\- Verified that billing was associated with the project.
 
-\- Checked the billing status.
+The implementation was continued locally using Docker Compose.
 
-\- Confirmed that the storage bucket was not created.
 
-\- Avoided creating additional billable cloud resources.
 
+Cloud deployment and GCP monitoring remain pending. No claim is made that these cloud services were successfully deployed.
 
 
-\## 4. Resolution and Workaround
 
+\### Conclusion
 
 
-Cloud deployment was postponed.
 
-
-
-To continue development without creating additional GCP resources:
-
-
-
-\- Implemented the feed service locally.
-
-\- Implemented the alerter service locally.
-
-\- Used synthetic mock NIFTY data.
-
-\- Built Docker images.
-
-\- Started both services using Docker Compose.
-
-\- Verified health endpoints.
-
-\- Executed a snapshot collection request.
-
-\- Verified alert generation and local data persistence.
-
-
-
-\## 5. Validation Results
-
-
-
-| Test | Result |
-
-|---|---|
-
-| Feed health endpoint | Passed |
-
-| Alerter health endpoint | Passed |
-
-| Mock snapshot generation | Passed |
-
-| Local event delivery | Passed |
-
-| Alert processing | Passed |
-
-| Snapshot persistence | Passed |
-
-| GCP bucket creation | Blocked |
-
-
-
-\## 6. Current Status
-
-
-
-The local mock-mode implementation is operational.
-
-
-
-GCP deployment remains pending until the billing restriction is resolved.
-
-
-
-\## 7. Lessons Learned
-
-
-
-\- Verify billing status before provisioning cloud resources.
-
-\- Develop and test application components locally where possible.
-
-\- Use mock data to validate application logic without broker credentials.
-
-\- Keep credentials out of source code and Git repositories.
-
-\- Document infrastructure blockers accurately.
-
-
+The local mock-mode application and feed-to-alerter integration were successfully validated. GCP deployment requires restoration of eligible billing access.
 

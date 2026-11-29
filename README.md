@@ -104,3 +104,38 @@ The intended GCP architecture includes:
 - Secret Manager
 - Cloud Monitoring
 - Artifact Registry
+
+
+## Local Integration Test Results
+
+The application was tested locally using Docker Compose.
+
+### Verified Services
+
+- NIFTY Feed: Healthy on port 8000.
+- NIFTY Alerter: Healthy on port 8001.
+- Feed-to-alerter notification: Successful.
+- Snapshot persistence: Verified.
+- Alert persistence: Verified.
+
+### Alert Testing
+
+The following alert conditions were tested:
+
+- PCR_LOW
+- PCR_HIGH
+- VIX_JUMP
+
+A controlled test confirmed that alerts are saved with Asia/Kolkata timestamps (+05:30).
+
+Final alert thresholds:
+
+- PCR_LOW: 0.70
+- PCR_HIGH: 1.30
+- VIX_JUMP_PCT: 10.0
+
+### Deployment Status
+
+Local Docker integration is verified.
+
+GCP deployment remains pending because the project's billing account is delinquent. Cloud Run, Cloud Scheduler, BigQuery, Pub/Sub and Cloud Monitoring deployment have not yet been completed.

@@ -108,3 +108,58 @@ GCP deployment is pending due to the project's billing account restriction.
 
 
 
+```mermaid
+
+flowchart TD
+
+&#x20;   A\[POST /collect] --> B\[NIFTY Feed]
+
+&#x20;   B --> C\[Generate Mock NIFTY Snapshot]
+
+&#x20;   C --> D\[Save latest\_snapshot.json]
+
+&#x20;   C --> E\[Publish snapshot\_ready event]
+
+&#x20;   E --> F\[NIFTY Alerter]
+
+&#x20;   F --> G\[Evaluate PCR and VIX]
+
+&#x20;   G --> H\[Save alerts.log]
+
+
+
+&#x20;   subgraph Docker Compose
+
+&#x20;       B
+
+&#x20;       F
+
+&#x20;   end
+
+```
+
+```mermaid
+flowchart TD
+
+&#x20;   A\[Cloud Scheduler] -->|OIDC| B\[Private Cloud Run: nifty-feed]
+
+&#x20;   B --> C\[Cloud Storage: Raw JSON]
+
+&#x20;   B --> D\[BigQuery: nifty\_feed]
+
+&#x20;   B --> E\[Pub/Sub: nifty-snapshots]
+
+&#x20;   E --> F\[Push Subscription]
+
+&#x20;   F --> G\[Private Cloud Run: nifty-alerter]
+
+&#x20;   G --> H\[Cloud Logging]
+
+&#x20;   H --> I\[Log-based Metrics]
+
+&#x20;   I --> J\[Cloud Monitoring]
+
+&#x20;   J --> K\[Email Alerts]
+
+```
+
