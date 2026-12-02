@@ -6,10 +6,9 @@ This project implements a mock-mode NIFTY options feed and alerting system. It g
 
 The application is containerized using Docker and Docker Compose.
 
-**Current status:** Local Docker implementation completed and tested. GCP deployment is pending due to a billing account restriction.
+**Current status:** Local Docker implementation completed and tested. Partial GCP setup completed, including BigQuery dataset and tables with mock records, four service accounts, and the Pub/Sub topic. Full deployment remains blocked by the project's billing restriction.
 
 ## 2. Architecture
-
 The local application consists of:
 
 - **Feed Service:** Generates mock NIFTY option-chain snapshots.
@@ -17,9 +16,39 @@ The local application consists of:
 - **Snapshot Storage:** Persists the latest snapshot.
 - **Alert Storage:** Records triggered alerts.
 - **Docker Compose:** Runs both services locally.
+## 18. GCP Deployment Status
 
-See [Architecture Documentation](docs/architecture.md) for the local and planned GCP architecture diagrams.
+Partial GCP setup has been completed in project `devops-activity-3b`, region `asia-south1`.
 
+### Completed GCP resources
+
+- BigQuery dataset: `nifty_feed`
+- BigQuery table: `option_snapshots` — 4 illustrative mock records loaded.
+- BigQuery table: `chain_metrics` — 1 illustrative mock record loaded.
+- Pub/Sub topic: `nifty-snapshots` created.
+- Four service accounts created:
+  - `sa-feed-runtime`
+  - `sa-scheduler-invoker`
+  - `sa-pubsub-pusher`
+  - `sa-alerter-runtime`
+
+### Pending or blocked resources
+
+- Cloud Storage bucket — blocked by billing restriction.
+- Artifact Registry — creation returned `403 BILLING_DISABLED`.
+- Cloud Run feed and alerter — deployment pending.
+- Pub/Sub push subscription — pending.
+- Cloud Scheduler — pending.
+- Secret Manager — pending.
+- Cloud Monitoring and alert policies — pending.
+
+### Deployment limitation
+
+The project's billing account is restricted due to a delinquent state. This prevents completion of the remaining cloud deployment.
+
+The Docker Compose implementation has been tested locally. BigQuery records and the Pub/Sub topic are actual GCP resources, but the complete cloud pipeline has not been deployed.
+
+**Note:** The BigQuery records are illustrative synthetic data, not live NSE market data.
 ## 3. Technology Stack
 
 - Python
@@ -216,23 +245,49 @@ docker compose down
 - Broker credentials should be stored in Secret Manager when live mode is configured.
 - The intended Cloud Run services should remain private and use authenticated invocation.
 
-## 18. Planned GCP Deployment
+## 18. GCP Deployment Progress
 
-The intended assignment architecture includes:
+The project has partial GCP resources configured in project `devops-activity-3b`, region `asia-south1`.
 
-- Cloud Run
-- Cloud Scheduler
-- Cloud Storage
-- BigQuery
-- Pub/Sub
-- Secret Manager
-- Cloud Monitoring
-- Artifact Registry
+### Completed GCP Resources
 
-**Deployment status:** GCP deployment has not been completed because the project's billing account is restricted due to a delinquent state.
+| Component | Status | Details |
+|---|---|---|
+| BigQuery dataset | Created | `nifty_feed` |
+| BigQuery table | Created and loaded | `option_snapshots` — 4 illustrative mock rows |
+| BigQuery table | Created and loaded | `chain_metrics` — 1 illustrative mock row |
+| Service accounts | Created | Four dedicated service accounts |
+| BigQuery dataset IAM | Configured | `sa-feed-runtime` granted BigQuery Data Editor |
+| Pub/Sub topic | Created | `nifty-snapshots` |
 
-Cloud Run, Cloud Scheduler, Cloud Storage, BigQuery, Pub/Sub, and Cloud Monitoring remain pending. The local Docker implementation is verified, but cloud deployment and cloud-side validation are not claimed as completed.
+The BigQuery records were loaded manually from local CSV files. They are illustrative mock data and are not automatically streamed from the feed service.
+
+### Local Implementation Verified
+
+- Docker images built successfully for both services.
+- Feed and alerter containers tested locally.
+- Mock snapshot generation and persistence verified.
+- Feed-to-alerter HTTP notification verified.
+- PCR and India VIX alert conditions tested.
+
+### Pending or Blocked GCP Resources
+
+| Component | Status | Reason |
+|---|---|---|
+| Cloud Storage bucket | Blocked | Billing restriction |
+| Artifact Registry | Blocked | `403 BILLING_DISABLED` |
+| Cloud Run feed and alerter | Not deployed | Billing restriction |
+| Cloud Scheduler | Not configured | Deployment dependency |
+| Pub/Sub push subscription | Not configured | Alerter endpoint not deployed |
+| Secret Manager | Not configured | Deployment pending |
+| Cloud Monitoring alerts | Not configured | Cloud deployment pending |
+
+### Deployment Limitation
+
+Full GCP deployment is currently blocked because the project's billing account is in a delinquent state. The Artifact Registry API returned `403 BILLING_DISABLED`.
+
+The BigQuery dataset, tables, manually loaded mock records, service accounts, and Pub/Sub topic have been created successfully. However, these resources do not represent a fully deployed or automated cloud pipeline.
+
+The local Docker implementation is verified independently. No live market data, broker integration, or production cloud deployment is claimed.
 
 ---
-
-**Repository:** https://github.com/rahul010699-design/Activity-3C-NIFTY-Feed

@@ -6,3 +6,7 @@ __pycache__/
 !.env.example
 data/
 .pytest_cache/
+# Local test data and generated exports
+*.csv
+# Local scheduled-task logs
+scripts/*.log

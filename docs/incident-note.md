@@ -62,9 +62,33 @@ Cloud deployment and GCP monitoring remain pending. No claim is made that these 
 
 
 
-\### Conclusion
+### Conclusion
 
 
 
 The local mock-mode application and feed-to-alerter integration were successfully validated. GCP deployment requires restoration of eligible billing access.
 
+##  Current GCP Progress — 2 December 2026
+
+### Completed
+- Created the BigQuery dataset `nifty_feed` in `asia-south1`.
+- Created the `option_snapshots` and `chain_metrics` tables.
+- Loaded 4 illustrative mock option records and 1 mock chain-metrics record.
+- Created the Pub/Sub topic `nifty-snapshots`.
+- Created four service accounts for the planned architecture.
+
+### Blocked
+- Artifact Registry repository creation returned `403 BILLING_DISABLED`.
+- Cloud Storage bucket creation is blocked by the billing restriction.
+- Cloud Run deployment and the remaining cloud integration are pending.
+
+### Workaround and validation
+- Built both Docker images locally.
+- Ran the feed and alerter using Docker Compose.
+- Verified mock snapshot generation and local alert processing.
+- Loaded sample CSV records into BigQuery successfully.
+
+### Impact
+The complete GCP pipeline could not be deployed because the project's billing account is restricted. Local testing and the completed GCP resources are retained as partial implementation evidence.
+
+**Data note:** All loaded market records are synthetic mock data, not live NSE data.

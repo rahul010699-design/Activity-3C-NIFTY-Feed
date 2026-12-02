@@ -1,11 +1,12 @@
-﻿import json
+﻿# 
+import json
 import random
 import base64
 import os
 import urllib.request
 import urllib.error
 
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -15,6 +16,10 @@ IST = ZoneInfo("Asia/Kolkata")
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_DIR / "data"
 SNAPSHOT_FILE = DATA_DIR / "latest_snapshot.json"
+
+# Local equivalent of a 30-day Cloud Storage lifecycle policy
+ARCHIVE_DIR = DATA_DIR / "raw_snapshots"
+RETENTION_DAYS = 30
 
 ALERTER_URL = os.environ.get(
     "ALERTER_URL",
@@ -72,12 +77,55 @@ def generate_snapshot():
     }
 
 
+def cleanup_old_snapshots():
+    """Delete archived JSON snapshots older than the retention period."""
+    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+
+    cutoff = datetime.now(IST) - timedelta(days=RETENTION_DAYS)
+    deleted_count = 0
+
+    for file_path in ARCHIVE_DIR.glob("*.json"):
+        try:
+            snapshot = json.loads(file_path.read_text(encoding="utf-8"))
+            timestamp = datetime.fromisoformat(snapshot["timestamp"])
+
+            if timestamp.tzinfo is None:
+                timestamp = timestamp.replace(tzinfo=IST)
+
+            if timestamp < cutoff:
+                file_path.unlink()
+                deleted_count += 1
+
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
+            print(f"[RETENTION] Could not process {file_path.name}: {error}")
+
+    return deleted_count
+
+
 def save_snapshot(snapshot):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    SNAPSHOT_FILE.write_text(
-        json.dumps(snapshot, indent=2),
-        encoding="utf-8",
-    )
+    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+
+    snapshot_json = json.dumps(snapshot, indent=2)
+
+    # Preserve the existing latest snapshot endpoint
+    SNAPSHOT_FILE.write_text(snapshot_json, encoding="utf-8")
+
+    # Archive every collected snapshot separately
+    timestamp = datetime.fromisoformat(snapshot["timestamp"])
+    filename = timestamp.strftime("%Y%m%d_%H%M%S_%f") + ".json"
+    archive_file = ARCHIVE_DIR / filename
+
+    archive_file.write_text(snapshot_json, encoding="utf-8")
+
+    # Apply the 30-day retention rule
+    deleted_count = cleanup_old_snapshots()
+
+    return {
+        "archive_file": str(archive_file.relative_to(PROJECT_DIR)),
+        "retention_days": RETENTION_DAYS,
+        "old_files_deleted": deleted_count,
+    }
 
 
 def publish_snapshot_ready(snapshot):
@@ -157,7 +205,7 @@ class FeedHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/collect":
             snapshot = generate_snapshot()
-            save_snapshot(snapshot)
+            storage_result = save_snapshot(snapshot)
 
             publish_result = publish_snapshot_ready(snapshot)
 
@@ -165,6 +213,7 @@ class FeedHandler(BaseHTTPRequestHandler):
                 "status": "success",
                 "message": "Mock NIFTY snapshot collected",
                 "snapshot": snapshot,
+                "local_archive": storage_result,
                 "notification": publish_result,
             })
 
@@ -180,6 +229,8 @@ if __name__ == "__main__":
 
     print("NIFTY Mock Feed running on port 8000")
     print("Endpoints: GET /health | POST /collect | GET /latest")
+    print("Local archive:", ARCHIVE_DIR)
+    print("Retention period:", RETENTION_DAYS, "days")
     print("Alerter destination:", ALERTER_URL)
 
     try:

@@ -80,14 +80,24 @@ flowchart TD
 |---|---|
 | Feed service | Local tested |
 | Alerter service | Local tested |
-| Docker containers | Tested |
+| Docker containers | Built and tested locally |
 | Mock snapshot generation | Tested |
 | Local alert processing | Tested |
-| Cloud Storage | Pending |
-| BigQuery | Pending |
-| Pub/Sub | Pending |
-| Cloud Run | Pending |
+| BigQuery dataset `nifty_feed` | Created in `asia-south1` |
+| BigQuery `option_snapshots` | Created; 4 mock rows loaded |
+| BigQuery `chain_metrics` | Created; 1 mock row loaded |
+| Pub/Sub topic `nifty-snapshots` | Created; push subscription pending |
+| Service accounts | 4 created |
+| IAM permissions | Partially configured |
+| Cloud Storage bucket | Blocked by billing restriction |
+| Artifact Registry | Blocked by billing restriction |
+| Cloud Run services | Pending; deployment blocked |
 | Cloud Scheduler | Pending |
+| Secret Manager | Pending |
 | Cloud Monitoring | Pending |
 
-GCP deployment is pending because the project's billing account is restricted. The GCP architecture above is a target design, not evidence of a completed cloud deployment.
+**Deployment note:** Partial GCP setup is complete. BigQuery dataset and tables contain illustrative mock records, the Pub/Sub topic exists, and four service accounts have been created. The complete cloud pipeline is not deployed. Artifact Registry creation returned `403 BILLING_DISABLED`, and the project's billing restriction prevents further deployment.
+
+**GCP deployment status:** Partial setup completed. BigQuery dataset and tables contain sample mock records, four service accounts have been created, and the Pub/Sub topic exists. However, the end-to-end GCP pipeline is not deployed.
+
+The project's billing account restriction currently prevents Artifact Registry and Cloud Run deployment. Cloud Storage is also unavailable. Remaining GCP components and integrations are therefore pending. Local Docker testing is complete, but local tests are not evidence of a deployed cloud pipeline.
