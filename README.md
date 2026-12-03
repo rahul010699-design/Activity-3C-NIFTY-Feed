@@ -16,39 +16,6 @@ The local application consists of:
 - **Snapshot Storage:** Persists the latest snapshot.
 - **Alert Storage:** Records triggered alerts.
 - **Docker Compose:** Runs both services locally.
-## 18. GCP Deployment Status
-
-Partial GCP setup has been completed in project `devops-activity-3b`, region `asia-south1`.
-
-### Completed GCP resources
-
-- BigQuery dataset: `nifty_feed`
-- BigQuery table: `option_snapshots` — 4 illustrative mock records loaded.
-- BigQuery table: `chain_metrics` — 1 illustrative mock record loaded.
-- Pub/Sub topic: `nifty-snapshots` created.
-- Four service accounts created:
-  - `sa-feed-runtime`
-  - `sa-scheduler-invoker`
-  - `sa-pubsub-pusher`
-  - `sa-alerter-runtime`
-
-### Pending or blocked resources
-
-- Cloud Storage bucket — blocked by billing restriction.
-- Artifact Registry — creation returned `403 BILLING_DISABLED`.
-- Cloud Run feed and alerter — deployment pending.
-- Pub/Sub push subscription — pending.
-- Cloud Scheduler — pending.
-- Secret Manager — pending.
-- Cloud Monitoring and alert policies — pending.
-
-### Deployment limitation
-
-The project's billing account is restricted due to a delinquent state. This prevents completion of the remaining cloud deployment.
-
-The Docker Compose implementation has been tested locally. BigQuery records and the Pub/Sub topic are actual GCP resources, but the complete cloud pipeline has not been deployed.
-
-**Note:** The BigQuery records are illustrative synthetic data, not live NSE market data.
 ## 3. Technology Stack
 
 - Python
@@ -218,6 +185,25 @@ The following screenshots document the local implementation and testing:
 5. [VIX alert](docs/evidence/05-vix-alert.png)
 6. [Alert logs](docs/evidence/06-alert-logs.png)
 7. [GitHub repository](docs/evidence/07-github-repository.png)
+8. [Scheduled collection trigger](docs/evidence/08-scheduled-collection-trigger.png)
+9. [Automatic collection log](docs/evidence/09-automatic-collection-log.png)
+10. [JSON snapshot archive](docs/evidence/10-json-snapshot-archive.png)
+11. [Snapshot JSON content](docs/evidence/11-snapshot-json-content.png)
+12. [Retention cleanup](docs/evidence/12-retention-cleanup.png)
+13. [BigQuery dataset and tables](docs/evidence/13-bigquery-dataset-tables.png)
+14. [BigQuery option snapshots](docs/evidence/14-bigquery-option-snapshots.png)
+15. [BigQuery chain metrics](docs/evidence/15-bigquery-chain-metrics.png)
+16. [GCP service accounts](docs/evidence/16-gcp-service-accounts.png)
+17. [Pub/Sub topic](docs/evidence/17-pubsub-topic.png)
+18. [Pub/Sub publisher IAM](docs/evidence/18-pubsub-publisher-iam.png)
+19. [BigQuery dataset IAM](docs/evidence/19-bigquery-dataset-iam.png)
+20. [BigQuery Job User IAM](docs/evidence/20-bigquery-jobuser-iam.png)
+21. [Cloud Run deployment status](docs/evidence/21-cloud-run-deployment-status.png)
+22. [Artifact Registry billing restriction](docs/evidence/22-artifact-registry-billing-block.png)
+23. [Cloud Storage bucket status](docs/evidence/23-cloud-storage-bucket-status.png)
+24. [Pub/Sub subscription status](docs/evidence/24-pubsub-subscription-status.png)
+25. [Cloud Scheduler billing restriction](docs/evidence/25-cloud-scheduler-billing-block.png)
+26. [Cloud Monitoring policy status](docs/evidence/26-cloud-monitoring-policy-status.png)
 
 These are local testing screenshots, not GCP deployment evidence.
 
@@ -291,3 +277,4 @@ The BigQuery dataset, tables, manually loaded mock records, service accounts, an
 The local Docker implementation is verified independently. No live market data, broker integration, or production cloud deployment is claimed.
 
 ---
+
