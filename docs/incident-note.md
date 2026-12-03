@@ -66,3 +66,32 @@ The local mock-mode application and feed-to-alerter integration were successfull
 The complete GCP pipeline could not be deployed because the project's billing account is restricted. Local testing and the completed GCP resources are retained as partial implementation evidence.
 
 **Data note:** All loaded market records are synthetic mock data, not live NSE data.
+## Additional Local Push-Delivery Validation - 3 December 2026
+
+### Local Pub/Sub Push-Delivery Simulation
+
+The feed-to-alerter notification workflow was tested locally using Docker Compose to simulate Pub/Sub push delivery.
+
+**Verified results:**
+
+- Feed service successfully generated a mock NIFTY snapshot.
+- Snapshot was saved to the local JSON archive.
+- Feed reported successful notification delivery (`published: true`).
+- Alerter received the HTTP POST request at `/pubsub`.
+- Alerter returned HTTP 200 for the notification request.
+- Alert processing was verified through the local alert log.
+- A `PCR_HIGH` alert was generated and persisted successfully.
+
+**Sample alert:**
+
+- Timestamp: `2026-12-03T10:10:19+05:30`
+- Symbol: `NIFTY`
+- Data mode: `MOCK`
+- Alert type: `PCR_HIGH`
+- Message: `PCR is above threshold: 1.693`
+
+### Validation Conclusion
+
+The local feed-to-alerter notification pipeline was successfully verified. This demonstrates the local equivalent of push-based event delivery.
+
+**Limitation:** This is a local HTTP push-delivery simulation, not an actual Google Cloud Pub/Sub push subscription. The GCP push subscription and Cloud Run alerter endpoint remain pending due to the project's billing restriction.
