@@ -1,4 +1,4 @@
-﻿# NIFTY Option Feed - Incident and Validation Note
+# NIFTY Option Feed - Incident and Validation Note
 
 ## Additional Local Validation - 28 November 2026
 
@@ -66,6 +66,9 @@ The local mock-mode application and feed-to-alerter integration were successfull
 The complete GCP pipeline could not be deployed because the project's billing account is restricted. Local testing and the completed GCP resources are retained as partial implementation evidence.
 
 **Data note:** All loaded market records are synthetic mock data, not live NSE data.
+
+---
+
 ## Additional Local Push-Delivery Validation - 3 December 2026
 
 ### Local Pub/Sub Push-Delivery Simulation
@@ -90,8 +93,35 @@ The feed-to-alerter notification workflow was tested locally using Docker Compos
 - Alert type: `PCR_HIGH`
 - Message: `PCR is above threshold: 1.693`
 
+### Local Scheduled Collection and Retention
+
+- Configured Windows Task Scheduler to execute `scripts/collect.ps1` every five minutes.
+- Verified successful scheduled collection through `scripts/collection.log`.
+- Verified that scheduled runs generated new JSON snapshots in the local archive.
+- Implemented local cleanup of archived JSON snapshots older than 30 days.
+- Verified the retention-cleanup behavior.
+
+**Limitation:** This is local Windows Task Scheduler automation and local file retention. It is not Google Cloud Scheduler or a Cloud Storage lifecycle policy.
+
+### GCP IAM Configuration
+
+The following permissions were configured and verified:
+
+| Service account | Permission | Scope |
+|---|---|---|
+| `sa-feed-runtime` | BigQuery Data Editor | `nifty_feed` dataset |
+| `sa-feed-runtime` | BigQuery Job User | Project |
+| `sa-feed-runtime` | Pub/Sub Publisher | `nifty-snapshots` topic |
+| `sa-scheduler-invoker` | No role verified | Pending |
+| `sa-pubsub-pusher` | No role verified | Pending |
+| `sa-alerter-runtime` | No role verified | Pending |
+
+The four service accounts were created successfully. The remaining permissions depend on the pending Cloud Run and Pub/Sub push deployment.
+
 ### Validation Conclusion
 
-The local feed-to-alerter notification pipeline was successfully verified. This demonstrates the local equivalent of push-based event delivery.
+The local feed-to-alerter notification pipeline, five-minute scheduled collection, JSON snapshot archive, and 30-day local retention behavior were successfully verified.
 
-**Limitation:** This is a local HTTP push-delivery simulation, not an actual Google Cloud Pub/Sub push subscription. The GCP push subscription and Cloud Run alerter endpoint remain pending due to the project's billing restriction.
+**GCP deployment limitation:** The local HTTP push-delivery simulation is not an actual Google Cloud Pub/Sub push subscription. Cloud Run services, the Pub/Sub push subscription, Cloud Scheduler job, Cloud Storage bucket, and Cloud Monitoring alert policies remain pending because of the project's billing restriction.
+
+The BigQuery dataset, tables, sample mock records, service accounts, and Pub/Sub topic are the completed GCP resources documented in this note.

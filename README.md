@@ -9,13 +9,18 @@ The application is containerized using Docker and Docker Compose.
 **Current status:** Local Docker implementation completed and tested. Partial GCP setup completed, including BigQuery dataset and tables with mock records, four service accounts, and the Pub/Sub topic. Full deployment remains blocked by the project's billing restriction.
 
 ## 2. Architecture
+
 The local application consists of:
 
 - **Feed Service:** Generates mock NIFTY option-chain snapshots.
 - **Alerter Service:** Evaluates PCR and India VIX thresholds.
 - **Snapshot Storage:** Persists the latest snapshot.
+- **Snapshot Archive:** Stores timestamped JSON snapshots locally and removes snapshots older than 30 days.
 - **Alert Storage:** Records triggered alerts.
 - **Docker Compose:** Runs both services locally.
+
+The local feed sends HTTP notifications to the alerter to simulate push-based event delivery. This is not an actual GCP Pub/Sub push subscription.
+
 ## 3. Technology Stack
 
 - Python
@@ -23,6 +28,8 @@ The local application consists of:
 - Docker Compose
 - JSON
 - Google Cloud Platform (target deployment)
+- BigQuery (partial GCP setup)
+- Pub/Sub (topic created; push subscription pending)
 
 ## 4. Project Structure
 
@@ -35,6 +42,8 @@ Activity-3C-NIFTY-Feed/
 ├── alerter/
 │   ├── main.py
 │   └── Dockerfile
+├── scripts/
+│   └── collect.ps1
 ├── docs/
 │   ├── architecture.md
 │   ├── runbook.md
@@ -45,6 +54,8 @@ Activity-3C-NIFTY-Feed/
 ├── .gitignore
 └── README.md
 ```
+
+The local scheduled collection script writes its execution log to `scripts/collection.log`. Runtime logs are excluded from Git.
 
 ## 5. Prerequisites
 
@@ -97,7 +108,7 @@ Both services should return a healthy status.
 Invoke-RestMethod -Method Post -Uri "http://localhost:8000/collect"
 ```
 
-The feed generates a synthetic NIFTY snapshot and sends a snapshot-ready notification to the alerter.
+The feed generates a synthetic NIFTY snapshot, saves it locally, and sends a snapshot-ready HTTP notification to the alerter.
 
 ## 9. View Latest Snapshot
 
@@ -132,8 +143,11 @@ The application uses the shared local `data/` directory to store:
 - `latest_snapshot.json`
 - `previous_snapshot.json`
 - `alerts.log`
+- `raw_snapshots/` — timestamped JSON snapshot archive with 30-day local retention.
 
 The `data/` directory is excluded from Git using `.gitignore`.
+
+The local archive retention implementation is independent of Google Cloud Storage. A GCP bucket and its lifecycle policy have not yet been configured.
 
 ## 12. Alert Conditions
 
@@ -155,10 +169,13 @@ The application was tested locally using Docker Compose.
 
 - NIFTY Feed: Healthy on port 8000.
 - NIFTY Alerter: Healthy on port 8001.
-- Feed-to-alerter notification: Successful.
+- Feed-to-alerter HTTP notification: Successful.
 - Snapshot persistence: Verified.
+- Timestamped JSON archive: Verified.
+- Local 30-day retention cleanup: Implemented and tested.
 - Alert persistence: Verified.
 - Asia/Kolkata timestamps: Verified (+05:30).
+- Local scheduled collection: Verified using Windows Task Scheduler with a five-minute repetition interval.
 
 ### Alert Testing
 
@@ -174,9 +191,11 @@ Final configured thresholds:
 - `PCR_HIGH = 1.30`
 - `VIX_JUMP_PCT = 10.0`
 
+The feed-to-alerter notification was tested through local HTTP delivery. This validates the local notification workflow, not a real GCP Pub/Sub push subscription.
+
 ## 14. Evidence Screenshots
 
-The following screenshots document the local implementation and testing:
+The following screenshots document the local implementation, GCP resources, and billing-related deployment limitations:
 
 1. [Docker containers](docs/evidence/01-docker-containers.png)
 2. [Feed health check](docs/evidence/02-feed-health.png)
@@ -205,7 +224,7 @@ The following screenshots document the local implementation and testing:
 25. [Cloud Scheduler billing restriction](docs/evidence/25-cloud-scheduler-billing-block.png)
 26. [Cloud Monitoring policy status](docs/evidence/26-cloud-monitoring-policy-status.png)
 
-These are local testing screenshots, not GCP deployment evidence.
+These screenshots document local testing and the actual GCP resource status. They do not represent a completed GCP deployment.
 
 ## 15. Documentation
 
@@ -244,7 +263,9 @@ The project has partial GCP resources configured in project `devops-activity-3b`
 | BigQuery table | Created and loaded | `chain_metrics` — 1 illustrative mock row |
 | Service accounts | Created | Four dedicated service accounts |
 | BigQuery dataset IAM | Configured | `sa-feed-runtime` granted BigQuery Data Editor |
+| BigQuery project IAM | Configured | `sa-feed-runtime` granted BigQuery Job User |
 | Pub/Sub topic | Created | `nifty-snapshots` |
+| Pub/Sub topic IAM | Configured | `sa-feed-runtime` granted Pub/Sub Publisher |
 
 The BigQuery records were loaded manually from local CSV files. They are illustrative mock data and are not automatically streamed from the feed service.
 
@@ -253,7 +274,9 @@ The BigQuery records were loaded manually from local CSV files. They are illustr
 - Docker images built successfully for both services.
 - Feed and alerter containers tested locally.
 - Mock snapshot generation and persistence verified.
-- Feed-to-alerter HTTP notification verified.
+- Feed-to-alerter HTTP notification verified through local push simulation.
+- Local five-minute scheduled collection verified.
+- Local timestamped JSON archival and 30-day retention cleanup implemented and tested.
 - PCR and India VIX alert conditions tested.
 
 ### Pending or Blocked GCP Resources
@@ -263,7 +286,7 @@ The BigQuery records were loaded manually from local CSV files. They are illustr
 | Cloud Storage bucket | Blocked | Billing restriction |
 | Artifact Registry | Blocked | `403 BILLING_DISABLED` |
 | Cloud Run feed and alerter | Not deployed | Billing restriction |
-| Cloud Scheduler | Not configured | Deployment dependency |
+| Cloud Scheduler | Blocked | Billing restriction |
 | Pub/Sub push subscription | Not configured | Alerter endpoint not deployed |
 | Secret Manager | Not configured | Deployment pending |
 | Cloud Monitoring alerts | Not configured | Cloud deployment pending |
@@ -277,4 +300,3 @@ The BigQuery dataset, tables, manually loaded mock records, service accounts, an
 The local Docker implementation is verified independently. No live market data, broker integration, or production cloud deployment is claimed.
 
 ---
-
